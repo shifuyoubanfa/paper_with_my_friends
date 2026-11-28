@@ -31,7 +31,7 @@ def manifest_stats(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", type=Path, default=Path("configs/worker.local.json"))
+    parser.add_argument("--config", type=Path, default=Path("configs/run.local.json"))
     parser.add_argument("--max-batches", type=int)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -40,7 +40,7 @@ def main():
     config_path = args.config if args.config.is_absolute() else root / args.config
     if not config_path.is_file():
         raise FileNotFoundError(
-            f"Create {config_path} from configs/worker.example.json before running"
+            f"Create {config_path} from configs/run.example.json before running"
         )
     config = json.loads(config_path.read_text(encoding="utf-8"))
 
@@ -84,7 +84,7 @@ def main():
     elapsed = time.monotonic() - started
     attempts = after["attempts"] - before["attempts"]
     metadata = {
-        "worker_id": config.get("worker_id", "worker"),
+        "run_id": config.get("run_id", "run"),
         "status": "completed",
         "started_at": started_at,
         "finished_at": utc_now(),

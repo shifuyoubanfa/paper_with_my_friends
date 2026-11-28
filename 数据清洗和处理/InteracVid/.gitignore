@@ -8,6 +8,7 @@ __pycache__/
 models/
 work/
 configs/*.local.json
+data/**/*.parquet
 assignments/**/*.parquet
 results/**/frames/
 results/**/*.jsonl
