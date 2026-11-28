@@ -1,0 +1,9 @@
+{
+  "repository": "lmstudio-community/Qwen3-VL-8B-Instruct-MLX-4bit",
+  "revision": "a0afc48efd9308fb14b4d58bbd49d382f7d4f845",
+  "base_model": "Qwen/Qwen3-VL-8B-Instruct",
+  "license": "apache-2.0",
+  "local_path": "Qwen3-VL-8B-Instruct-MLX-4bit",
+  "runtime": "mlx-vlm==0.8.1",
+  "python": "3.12"
+}

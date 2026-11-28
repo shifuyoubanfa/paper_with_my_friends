@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.venv-vlm/
+.tools/
+.cache/
+models/
+work/
+configs/*.local.json
+assignments/**/*.parquet
+results/**/frames/
+results/**/*.jsonl
+results/**/*.log
+*.stop

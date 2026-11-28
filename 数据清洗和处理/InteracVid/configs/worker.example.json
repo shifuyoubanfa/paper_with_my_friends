@@ -1,0 +1,14 @@
+{
+  "worker_id": "worker-a",
+  "shard": "assignments/worker-a/shard.parquet",
+  "results": "results/worker-a",
+  "backend": "mlx",
+  "model": "models/Qwen3-VL-8B-Instruct-MLX-4bit",
+  "coarse_prompt": "prompts/vlm_coarse.md",
+  "transition_prompt": "prompts/vlm_transition.md",
+  "batch_size": 24,
+  "coarse_interval": 5.0,
+  "max_batches": null,
+  "stop_file": "work/worker-a.stop",
+  "accept_drop_reasons": ["no_face"]
+}
