@@ -87,6 +87,8 @@ Apple Silicon 已验证的参考方案：
 
 应同时观察内存／显存、交换内存、GPU 利用率、网络错误和整批吞吐。高配置电脑可以逐步增加有效并行，低配置电脑则应减少资源竞争。不要为了速度跳过真实画面或第二阶段。
 
+YouTube 登录验证、连续封锁停跑和 macOS AppleScript 备用后端见 `docs/youtube-access-and-troubleshooting.md`。AppleScript 每次截帧都会激活 Chrome，**会抢占电脑焦点且速度较慢，只适合备用机或闲置时段，不适合边工作边运行**。
+
 ## 结果校验与发布
 
 ```bash

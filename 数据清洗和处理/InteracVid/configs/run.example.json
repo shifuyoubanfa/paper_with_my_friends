@@ -10,5 +10,7 @@
   "coarse_interval": 5.0,
   "max_batches": null,
   "stop_file": "work/run.stop",
+  "capture_backend": "playwright",
+  "max_blocked_batches": 2,
   "accept_drop_reasons": ["no_face"]
 }

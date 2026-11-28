@@ -1,4 +1,5 @@
 import json
+import re
 
 
 FIELDS = [
@@ -26,6 +27,11 @@ def parse_prediction(text, sample, stage="full"):
         stripped = stripped[stripped.find("{") :]
     if not stripped.endswith("}"):
         stripped = stripped[: stripped.rfind("}") + 1]
+    stripped = re.sub(
+        r'("(?:face_visible|performance_present|seamless_transition|watermark_free|clean_frame|quality_ok|confidence)"\s*:\s*)(yes|no|unknown|high|medium|low)(\s*[,}\n])',
+        lambda match: f'{match.group(1)}"{match.group(2)}"{match.group(3)}',
+        stripped,
+    )
     prediction = json.loads(stripped)
     if not isinstance(prediction, dict):
         raise ValueError("Prediction is not a JSON object")

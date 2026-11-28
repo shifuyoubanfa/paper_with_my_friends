@@ -39,9 +39,12 @@ def main():
     parser.add_argument("--transition-prompt", type=Path, default=Path("prompts/vlm_transition.md"))
     parser.add_argument("--accept-drop-reasons", nargs="+", default=["no_face"])
     parser.add_argument("--stop-file", type=Path)
+    parser.add_argument("--storage-state", type=Path)
+    parser.add_argument("--capture-backend", choices=["playwright", "chrome-applescript"], default="playwright")
+    parser.add_argument("--max-blocked-batches", type=int, default=2)
     args = parser.parse_args()
-    if args.batch_size < 1 or args.interval <= 0:
-        raise ValueError("batch-size must be positive and interval must be greater than zero")
+    if args.batch_size < 1 or args.interval <= 0 or args.max_blocked_batches < 1:
+        raise ValueError("batch-size, interval and max-blocked-batches must be positive")
 
     root = Path(__file__).resolve().parent.parent
     shard = args.shard.resolve()
@@ -60,6 +63,17 @@ def main():
         HF_HUB_DISABLE_TELEMETRY="1",
     )
 
+    capture_script = (
+        "scripts/capture_frames_chrome.py"
+        if args.capture_backend == "chrome-applescript"
+        else "scripts/capture_frames.py"
+    )
+    storage_args = (
+        ["--storage-state", args.storage_state]
+        if args.storage_state and args.capture_backend == "playwright"
+        else []
+    )
+    consecutive_blocked_batches = 0
     for batch_index in range(1, args.max_batches + 1 if args.max_batches else sys.maxsize):
         if args.stop_file and args.stop_file.exists():
             print(f"Stop file found before batch: {args.stop_file}", flush=True)
@@ -68,18 +82,30 @@ def main():
         run(
             [
                 capture_python,
-                "scripts/capture_frames.py",
+                capture_script,
                 "--shard", shard,
                 "--output", results,
                 "--limit", args.batch_size,
                 "--interval", args.interval,
                 "--max-consecutive-blocked", 3,
+                *storage_args,
             ],
             root,
         )
         records, _ = read_appended(manifest, offset)
         if not records:
             print("No unprocessed samples remain.", flush=True)
+            break
+        if all(record["status"] == "blocked" for record in records):
+            consecutive_blocked_batches += 1
+        else:
+            consecutive_blocked_batches = 0
+        if consecutive_blocked_batches >= args.max_blocked_batches:
+            print(
+                f"Stopping after {consecutive_blocked_batches} consecutive blocked batches; "
+                "blocked samples remain eligible for a later authenticated retry.",
+                flush=True,
+            )
             break
         batch_name = datetime.now(timezone.utc).strftime("batch-%Y%m%dT%H%M%S-%f")
         ids = list(dict.fromkeys(record["sample_id"] for record in records))
@@ -143,13 +169,14 @@ def main():
             run(
                 [
                     capture_python,
-                    "scripts/capture_frames.py",
+                    capture_script,
                     "--shard", shard,
                     "--output", results,
                     "--sample-ids-file", candidate_path,
                     "--overwrite",
                     "--interval", 1,
                     "--max-consecutive-blocked", 3,
+                    *storage_args,
                 ],
                 root,
             )

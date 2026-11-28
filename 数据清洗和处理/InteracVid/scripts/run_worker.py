@@ -62,11 +62,15 @@ def main():
         "--batch-size", str(config.get("batch_size", 24)),
         "--interval", str(config.get("coarse_interval", 5.0)),
         "--stop-file", str(stop_file),
+        "--capture-backend", config.get("capture_backend", "playwright"),
+        "--max-blocked-batches", str(config.get("max_blocked_batches", 2)),
         "--model", str(absolute(config.get("model", "models/Qwen3-VL-8B-Instruct-MLX-4bit"))),
         "--coarse-prompt", str(absolute(config.get("coarse_prompt", "prompts/vlm_coarse.md"))),
         "--transition-prompt", str(absolute(config.get("transition_prompt", "prompts/vlm_transition.md"))),
         "--accept-drop-reasons", *config.get("accept_drop_reasons", ["no_face"]),
     ]
+    if config.get("storage_state"):
+        command.extend(["--storage-state", str(absolute(config["storage_state"]))])
     max_batches = args.max_batches if args.max_batches is not None else config.get("max_batches")
     if max_batches is not None:
         command.extend(["--max-batches", str(max_batches)])

@@ -258,6 +258,7 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--interval", type=float)
     parser.add_argument("--headful", action="store_true")
+    parser.add_argument("--storage-state", type=Path)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--max-consecutive-blocked", type=int, default=3)
     args = parser.parse_args()
@@ -278,6 +279,7 @@ def main():
             row
             for row in samples
             if row["sample_id"] not in completed
+            or completed[row["sample_id"]]["status"] == "blocked"
             or (
                 completed[row["sample_id"]]["status"] == "error"
                 and error_counts[row["sample_id"]] < 2
@@ -297,7 +299,9 @@ def main():
             args=["--autoplay-policy=no-user-gesture-required", "--mute-audio"],
         )
         context = browser.new_context(
-            viewport={"width": 1280, "height": 720}, locale="en-US"
+            viewport={"width": 1280, "height": 720},
+            locale="en-US",
+            storage_state=str(args.storage_state) if args.storage_state else None,
         )
         context.set_default_timeout(30000)
         context.set_default_navigation_timeout(45000)

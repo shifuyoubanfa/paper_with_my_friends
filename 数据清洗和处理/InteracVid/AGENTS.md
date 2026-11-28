@@ -4,7 +4,7 @@
 
 ## 1. 开始前的必要检查
 
-先阅读 `README.md`、`docs/decision-rules.md` 和 `docs/configuration-and-publishing.md`，再检查：
+先阅读 `README.md`、`docs/decision-rules.md`、`docs/configuration-and-publishing.md`，遇到 YouTube 访问问题时同时阅读 `docs/youtube-access-and-troubleshooting.md`，再检查：
 
 - 用户提供的 Parquet 路径、已有配置、断点和结果。
 - 操作系统、GPU、内存／统一内存、可用磁盘和 Python。
@@ -83,7 +83,9 @@ python scripts/probe_environment.py
 - 模型提供画面事实，脚本按固定规则生成最终判定，避免模型自填结论与证据矛盾。
 - 只有高置信度无真人脸可默认自动丢弃；转场只能进入候选，不能直接写入最终合格清单。
 - 技术错误最多重试两次；访问失败不能算作内容丢弃。
-- 遇到人机验证记录并退避，不换网络、不绕过验证、不无限重试。
+- 遇到人机验证记录并退避，不换网络、不绕过验证、不无限重试；连续两批全部为 `blocked` 时停止，访问恢复后再重试。
+- `blocked` 不是内容丢弃或完成，后续必须允许补跑。
+- AppleScript 后端会抢占电脑焦点且速度较慢，只能在用户明确接受时使用，优先建议备用机或闲置时段，不得隐瞒对正常工作的影响。
 - 保留断点，使用原子截帧覆盖和旧帧恢复机制。
 - 已定论样本清理截图，复核样本只保留必要联系表。
 - 除少量对照和候选复核外，不要在对话中逐张看图判定全部样本。
